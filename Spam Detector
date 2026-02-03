@@ -1,0 +1,18 @@
+Task 3: Spam Detector
+def spam_detector(message, spam_words):
+    message_lower = message.lower()
+    found_spam_words = [word for word in spam_words if word in message_lower]
+    is_spam = len(found_spam_words) > 0
+    return is_spam, found_spam_words
+
+# Tests
+print("Task 1:")
+print(clean_and_process("The quick, BROWN foxes...they are JUMPING over 10 lazy dogs!"))
+
+print("\nTask 2:")
+print(f"Distance: {levenshtein_distance('start', 'stare')}")
+
+print("\nTask 3:")
+is_spam, words = spam_detector("you are wining a free price now!", ["win", "cash", "free"])
+print(f"Is Spam: {is_spam}")
+print(f"Spam words: {words}")
