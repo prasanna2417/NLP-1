@@ -1,0 +1,76 @@
+from collections import defaultdict, Counter
+import math
+corpus = [
+    "i love natural language processing",
+    "i love machine learning",
+    "natural language processing is fun"
+]
+
+tokenized_corpus = [sentence.split() for sentence in corpus]
+
+def build_ngram_model(tokenized_corpus, n):
+    ngram_counts = defaultdict(Counter)
+    context_counts = Counter()
+    vocabulary = set()
+
+    for sentence in tokenized_corpus:
+        sentence = ["<s>"] * (n - 1) + sentence + ["</s>"]
+        vocabulary.update(sentence)
+
+        for i in range(len(sentence) - n + 1):
+            context = tuple(sentence[i:i + n - 1])
+            word = sentence[i + n - 1]
+            ngram_counts[context][word] += 1
+            context_counts[context] += 1
+
+    return ngram_counts, context_counts, vocabulary
+
+def ngram_probability(ngram_counts, context_counts, context, word):
+    if context_counts[context] == 0:
+        return 0
+    return ngram_counts[context][word] / context_counts[context]
+
+def smoothed_probability(ngram_counts, context_counts, context, word, vocab_size):
+    return (ngram_counts[context][word] + 1) / (context_counts[context] + vocab_size)
+
+def sentence_probability(sentence, n, ngram_counts, context_counts, vocabulary):
+    words = ["<s>"] * (n - 1) + sentence.split() + ["</s>"]
+    vocab_size = len(vocabulary)
+    prob = 1.0
+
+    for i in range(len(words) - n + 1):
+        context = tuple(words[i:i + n - 1])
+        word = words[i + n - 1]
+        prob *= smoothed_probability(
+            ngram_counts,
+            context_counts,
+            context,
+            word,
+            vocab_size
+        )
+
+    return prob
+
+unigram_counts, unigram_contexts, vocab1 = build_ngram_model(tokenized_corpus, 1)
+bigram_counts, bigram_contexts, vocab2 = build_ngram_model(tokenized_corpus, 2)
+trigram_counts, trigram_contexts, vocab3 = build_ngram_model(tokenized_corpus, 3)
+
+print("UNIGRAM P(love):",
+      ngram_probability(unigram_counts, unigram_contexts, (), "love"))
+
+print("BIGRAM P(love | i):",
+      ngram_probability(bigram_counts, bigram_contexts, ("i",), "love"))
+
+print("TRIGRAM P(language | i love):",
+      ngram_probability(trigram_counts, trigram_contexts, ("i", "love"), "language"))
+
+sentence = "i love natural language processing"
+
+print("\nSentence probability (Unigram):",
+      sentence_probability(sentence, 1, unigram_counts, unigram_contexts, vocab1))
+
+print("Sentence probability (Bigram):",
+      sentence_probability(sentence, 2, bigram_counts, bigram_contexts, vocab2))
+
+print("Sentence probability (Trigram):",
+      sentence_probability(sentence, 3, trigram_counts, trigram_contexts, vocab3))
