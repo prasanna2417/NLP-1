@@ -1,0 +1,5 @@
+. a) Tokenization
+Split the sentence into words.
+
+["The","quick","BROWN","foxes","they","are","JUMPING","over","10","lazy","dogs"]
+
