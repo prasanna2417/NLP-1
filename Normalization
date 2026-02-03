@@ -1,0 +1,8 @@
+b) Normalization
+
+Convert to lowercase
+
+Remove numbers & punctuation
+
+
+["the","quick","brown","fox","they","are","jump","over","lazy","dog"]
