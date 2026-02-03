@@ -1,0 +1,5 @@
+c) Stopword Removal
+Remove common words like the, they, are, over.
+
+ Final Output:
+["quick", "brown", "fox", "lazi", "dog"]
